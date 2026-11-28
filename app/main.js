@@ -26,6 +26,20 @@ function options(values, current) {
   return values.map((v) => `<option value="${v}"${v === current ? ' selected' : ''}>${v}</option>`).join('');
 }
 
+// The minimum-discount choices carry their own labels from the start:
+// the value is the percent the filter tests, the label is what a shopper
+// reads. No patching of option text after the board is built.
+const MIN_OFFS = [
+  { value: 0, label: 'Any discount' },
+  { value: 25, label: '25% off or more' },
+  { value: 40, label: '40% off or more' },
+  { value: 50, label: '50% off or more' },
+];
+
+function minOffOptions(current) {
+  return MIN_OFFS.map((o) => `<option value="${o.value}"${o.value === current ? ' selected' : ''}>${o.label}</option>`).join('');
+}
+
 function boardShell() {
   return `<section class="controls" aria-label="Search and filters">
   <label class="search">Search deals
@@ -35,7 +49,7 @@ function boardShell() {
     <label>Category <select id="f-category">${options(categories, state.category)}</select></label>
     <label>Store <select id="f-store">${options(stores, state.store)}</select></label>
     <label>Verdict <select id="f-verdict">${options(['All', ...VERDICTS], state.verdict)}</select></label>
-    <label>Min. discount <select id="f-minoff">${options(['0', '25', '40', '50'], String(state.minOff)).replace(/value="(\d+)"/g, 'value="$1" data-n="$1"')}</select></label>
+    <label>Min. discount <select id="f-minoff">${minOffOptions(state.minOff)}</select></label>
     <label>Sort <select id="f-sort">${SORTS.map((s) => `<option value="${s.id}"${s.id === state.sort ? ' selected' : ''}>${s.label}</option>`).join('')}</select></label>
   </div>
   <p class="count" id="count" role="status"></p>
@@ -57,8 +71,6 @@ function refresh() {
 
 function buildBoard() {
   app.innerHTML = boardShell();
-  const fixMinOff = document.getElementById('f-minoff');
-  fixMinOff.querySelectorAll('option').forEach((o) => { o.textContent = o.value === '0' ? 'Any' : `${o.value}%+`; });
   const bind = (id, key, parse = (v) => v) => {
     document.getElementById(id).addEventListener('input', (e) => { state[key] = parse(e.target.value); refresh(); });
   };

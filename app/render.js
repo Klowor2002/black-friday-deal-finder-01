@@ -6,7 +6,13 @@
 import { percentOff, verdictOf, verdictClass } from './verdicts.js';
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-export const usd = (n) => `$${n.toLocaleString('en-US', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 })}`;
+// Money is rounded to whole cents before it is formatted: a subtraction
+// like 99.99 - 39.99 lands a hair above 60 in floating point, and a price
+// must never print that hair. Whole dollars print with no cents.
+export const usd = (n) => {
+  const cents = Math.round(n * 100) / 100;
+  return `$${cents.toLocaleString('en-US', { minimumFractionDigits: Number.isInteger(cents) ? 0 : 2, maximumFractionDigits: 2 })}`;
+};
 const checkedDay = (iso) => new Date(iso).toLocaleString('en-US', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'UTC' }) + ' UTC';
 
 const ICONS = { Audio: 'audio', Tech: 'tech', Gaming: 'gaming', 'Smart home': 'smart', Home: 'home', Fitness: 'fitness' };
